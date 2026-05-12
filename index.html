@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live Crypto Prices – Sign up via OKX & Earn Rebates</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:20px;background:#fafafa;color:#222}
+  h1{text-align:center;color:#0066cc}
+  .ticker{display:flex;justify-content:center;gap:20px;margin:20px 0;font-size:1.4rem}
+  .ticker div{background:#fff;padding:10px 20px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+  button{display:block;width:280px;margin:30px auto;padding:12px;background:#0066cc;color:#fff;border:none;border-radius:6px;font-size:1.1rem;cursor:pointer}
+  button:hover{background:#004c99}
+  .note{font-size:0.9em;color:#555;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<h1>Live Crypto Prices</h1>
+<div class="ticker">
+  <div id="btc">BTC: –</div>
+  <div id="eth">ETH: –</div>
+</div>
+<button onclick="window.location.href='https://okx.com/en-ae/join/55012389'">
+  Sign up on OKX – Get up to 50 % fee rebate
+</button>
+<p class="note">
+  Prices update every 10 seconds via Binance public API.  
+  By signing up with the button above you receive a lifetime referral rebate on your trading fees.
+</p>
+
+<script>
+async function fetchPrice(symbol){
+  try{
+    const resp = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${symbol}`);
+    const data = await resp.json();
+    return parseFloat(data.price).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  }catch(e){return '--';}
+}
+async function updatePrices(){
+  const [btcPrice, ethPrice] = await Promise.all([
+    fetchPrice('BTCUSDT'), fetchPrice('ETHUSDT')
+  ]);
+  document.getElementById('btc').textContent = `BTC: $${btcPrice}`;
+  document.getElementById('eth').textContent = `ETH: $${ethPrice}`;
+}
+updatePrices();
+setInterval(updatePrices,10000);
+</script>
+</body>
+</html>
